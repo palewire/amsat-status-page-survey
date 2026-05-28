@@ -1,0 +1,15 @@
+theme,seed_terms,description
+Filter by satellite type/mode,filter;fm;ssb;linear;digi;sstv,Requests for narrowing the page by satellite class or operating mode.
+Mobile usability,tap;hover;mobile;phone;cell;android,Problems using report details or dense rows on phones and tablets.
+Clutter or inactive satellites,inactive;clutter;long list;wade,Concern that the page shows too many irrelevant or inactive rows.
+Layout readability,spacing;space;layout;scrunched;read;ui;ux,Spacing organization and scanability problems.
+Status colors,color;colour;green;red;purple;traffic light,Feedback about the visual status palette or semantics.
+Report history and callsigns,history;callsign;call sign;previous,Requests to see who reported status or view past report data.
+Report quality controls,validate;validation;authenticate;mistake;error,Requests to prevent incorrect reports or verify reporters and timestamps.
+Report form defaults,prefill;persist;default;call and grid,Requests to remember or prefill report submission values.
+API or machine-readable output,api;json;automate,Requests for external scripts tools or data feeds.
+Maps pass predictions or location,map;globe;pass;over my area;doppler,Requests for maps location context pass prediction or Doppler support.
+Satellite metadata frequencies modes,frequency;frequencies;mode;band;norad,Requests for richer satellite details such as bands modes frequencies or catalog IDs.
+Keep simple or no major change,simple;nothing;none;good as is;keep it,Explicit satisfaction with the current lightweight design.
+Donation friction,donate,Complaints about donation prompts or button placement.
+AO-7 beacon detail,ao-7;70cm beacon;435 mhz beacon,Requests for AO-7 beacon-specific reporting options.
