@@ -11,7 +11,7 @@ const summary = item.summary;
 
 ${summary.summary}
 
-_${summary.response_count} answers. Model: `${item.model}`; reasoning: `${item.reasoning_effort}`._
+${html`<p><em>${summary.response_count} answers. Model: <code>${item.model}</code>; reasoning: <code>${item.reasoning_effort ?? "default"}</code>.</em></p>`}
 
 ## Recurring Themes
 
