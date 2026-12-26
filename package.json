@@ -5,7 +5,7 @@
   "scripts": {
     "build": "observable build",
     "preview": "observable preview",
-    "prepare:site-data": "python scripts/prepare_site_data.py"
+    "prepare:site-data": "uv run python scripts/prepare_site_data.py"
   },
   "dependencies": {
     "@observablehq/framework": "^1.13.4"

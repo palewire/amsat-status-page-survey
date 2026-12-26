@@ -9,13 +9,17 @@ from amsat_survey.config import RAW_RESPONSES_CSV, SHEET_CSV_URL
 
 
 def fetch_responses() -> str:
-    """Download the response CSV and return the decoded text."""
-    request = urllib.request.Request(
+    """Download the response CSV and return the decoded text.
+
+    Returns:
+        The CSV text, decoded as UTF-8 with any byte order mark removed.
+    """
+    request = urllib.request.Request(  # noqa: S310  # URL comes from fixed config, https
         SHEET_CSV_URL,
         headers={"User-Agent": "Mozilla/5.0"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = cast(bytes, response.read())
+    with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310  # fixed config URL
+        data = cast("bytes", response.read())
     return data.decode("utf-8-sig")
 
 

@@ -4,8 +4,7 @@ import argparse
 import csv
 import json
 import os
-from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -25,6 +24,9 @@ from amsat_survey.llm_summarize import (
     summarize_with_litellm,
     write_summary_files,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def write_source_csv(path: Path) -> None:
@@ -113,9 +115,9 @@ def test_build_chat_payload_uses_json_schema_response_format() -> None:
 
 
 def test_parse_chat_completion_json_reads_message_content() -> None:
-    parsed = parse_chat_completion_json(
-        {"choices": [{"message": {"content": json.dumps(SUMMARY_JSON)}}]}
-    )
+    parsed = parse_chat_completion_json({
+        "choices": [{"message": {"content": json.dumps(SUMMARY_JSON)}}]
+    })
 
     assert parsed["summary"] == SUMMARY_JSON["summary"]
 
@@ -182,13 +184,11 @@ def test_slugify_has_fallback() -> None:
 def test_load_env_file_sets_missing_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     env_file = tmp_path / ".env"
     env_file.write_text(
-        "\n".join(
-            [
-                "# comment",
-                "LITELLM_API_KEY='secret'",  # pragma: allowlist secret
-                'LITELLM_MODEL="model-from-file"',
-            ]
-        ),
+        "\n".join([  # noqa: FLY002  # list keeps the allowlist-pragma comment on its line
+            "# comment",
+            "LITELLM_API_KEY='secret'",  # pragma: allowlist secret
+            'LITELLM_MODEL="model-from-file"',
+        ]),
         encoding="utf-8",
     )
     monkeypatch.delenv("LITELLM_API_KEY", raising=False)
@@ -211,14 +211,12 @@ def test_loose_text_columns_returns_known_free_text_columns(tmp_path: Path) -> N
     source = tmp_path / "responses.csv"
     with source.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)
-        writer.writerow(
-            [
-                "Timestamp",
-                "What do you primarily use this page for?",
-                "On which device do you usually access this page?",
-                "Can you think of data we should be collecting that we are not?",
-            ]
-        )
+        writer.writerow([
+            "Timestamp",
+            "What do you primarily use this page for?",
+            "On which device do you usually access this page?",
+            "Can you think of data we should be collecting that we are not?",
+        ])
         writer.writerow(["2026-05-01", "Checking status", "Desktop", "More history"])
 
     assert loose_text_columns(source) == [

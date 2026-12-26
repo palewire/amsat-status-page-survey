@@ -28,7 +28,15 @@ SUMMARY_FILES = [
 
 
 def copy_file(source: Path, destination: Path) -> None:
-    """Copy a source file into the site data directory."""
+    """Copy a source file into the site data directory.
+
+    Args:
+        source: File to copy.
+        destination: Where to put the copy. Parent folders are created.
+
+    Raises:
+        FileNotFoundError: If the source file does not exist.
+    """
     if not source.exists():
         raise FileNotFoundError(source)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -36,7 +44,15 @@ def copy_file(source: Path, destination: Path) -> None:
 
 
 def copy_public_summary_json(source: Path, destination: Path) -> None:
-    """Copy summary JSON without the individual answer payload."""
+    """Copy summary JSON without the individual answer payload.
+
+    Args:
+        source: Summary JSON file to read.
+        destination: Where to write the trimmed JSON.
+
+    Raises:
+        FileNotFoundError: If the source file does not exist.
+    """
     if not source.exists():
         raise FileNotFoundError(source)
     payload = json.loads(source.read_text(encoding="utf-8"))
