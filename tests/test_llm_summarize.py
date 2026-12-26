@@ -129,7 +129,7 @@ def test_summarize_with_litellm_posts_to_chat_completions() -> None:
             TextAnswer(1, "Filter by mode."),
             TextAnswer(3, "Keep it simple."),
         ],
-        api_key="secret",
+        api_key="secret",  # pragma: allowlist secret
         base_url="https://litellm.example.test",
         model="test-model",
         user_agent="test-agent",
@@ -185,7 +185,7 @@ def test_load_env_file_sets_missing_values(tmp_path: Path, monkeypatch: pytest.M
         "\n".join(
             [
                 "# comment",
-                "LITELLM_API_KEY='secret'",
+                "LITELLM_API_KEY='secret'",  # pragma: allowlist secret
                 'LITELLM_MODEL="model-from-file"',
             ]
         ),
@@ -196,7 +196,7 @@ def test_load_env_file_sets_missing_values(tmp_path: Path, monkeypatch: pytest.M
 
     load_env_file(env_file)
 
-    assert os.environ["LITELLM_API_KEY"] == "secret"
+    assert os.environ["LITELLM_API_KEY"] == "secret"  # pragma: allowlist secret
     assert os.environ["LITELLM_MODEL"] == "model-from-env"
 
 
