@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from itertools import pairwise
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from amsat_survey.config import (
     CANDIDATE_TERMS_CSV,
@@ -26,6 +26,9 @@ from amsat_survey.config import (
     THEME_CODEBOOK_CSV,
     THEME_COUNTS_CSV,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 TIMESTAMP_COLUMN = "Timestamp"
 CONTACT_COLUMN = (
@@ -115,7 +118,14 @@ STOPWORDS = {
 
 
 def read_responses(path: Path = RAW_RESPONSES_CSV) -> list[dict[str, str]]:
-    """Read non-empty response rows from the raw CSV."""
+    """Read non-empty response rows from the raw CSV.
+
+    Args:
+        path: CSV file to read.
+
+    Returns:
+        One dictionary per response that has a timestamp.
+    """
     with path.open(newline="", encoding="utf-8-sig") as csv_file:
         rows = list(csv.DictReader(csv_file))
     return [row for row in rows if row.get(TIMESTAMP_COLUMN, "").strip()]
@@ -127,7 +137,14 @@ def combined_free_text(row: dict[str, str]) -> str:
 
 
 def load_themes(path: Path = THEME_CODEBOOK_CSV) -> list[Theme]:
-    """Load the editable seed codebook."""
+    """Load the editable seed codebook.
+
+    Args:
+        path: Codebook CSV file to read.
+
+    Returns:
+        One theme for each row in the codebook.
+    """
     with path.open(newline="", encoding="utf-8") as csv_file:
         reader = csv.DictReader(csv_file)
         return [
@@ -149,24 +166,55 @@ def matched_terms(text: str, theme: Theme) -> tuple[str, ...]:
 
 
 def redact_text(value: str) -> str:
-    """Redact email addresses from text fields used in review outputs."""
+    """Redact email addresses from text fields used in review outputs.
+
+    Args:
+        value: Text that may contain email addresses.
+
+    Returns:
+        The text with each email address replaced by a placeholder.
+    """
     return re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "[email redacted]", value)
 
 
 def themes_for_response(row: dict[str, str], themes: list[Theme] | None = None) -> set[str]:
-    """Classify one response into zero or more qualitative themes."""
+    """Classify one response into zero or more qualitative themes.
+
+    Args:
+        row: One survey response.
+        themes: Themes to check. Loads the codebook when not given.
+
+    Returns:
+        The names of the themes whose seed terms appear in the response.
+    """
     active_themes = themes if themes is not None else load_themes()
     text = combined_free_text(row)
     return {theme.name for theme in active_themes if matched_terms(text, theme)}
 
 
 def count_values(rows: list[dict[str, str]], column: str) -> Counter[str]:
-    """Count non-empty values in a response column."""
+    """Count non-empty values in a response column.
+
+    Args:
+        rows: Survey responses.
+        column: Name of the column to count.
+
+    Returns:
+        How many times each trimmed, non-empty value appears.
+    """
     return Counter(row.get(column, "").strip() for row in rows if row.get(column, "").strip())
 
 
 def code_excerpts(rows: list[dict[str, str]], themes: list[Theme]) -> list[ThemeCode]:
-    """Code each free-text excerpt using the current seed codebook."""
+    """Code each free-text excerpt using the current seed codebook.
+
+    Args:
+        rows: Survey responses.
+        themes: Themes to match against each excerpt.
+
+    Returns:
+        One code for every excerpt and theme that match, with email addresses redacted.
+    """
     codes: list[ThemeCode] = []
     for response_id, row in enumerate(rows, start=1):
         for column in FREE_TEXT_COLUMNS:
@@ -190,7 +238,14 @@ def code_excerpts(rows: list[dict[str, str]], themes: list[Theme]) -> list[Theme
 
 
 def count_themes(codes: list[ThemeCode]) -> Counter[str]:
-    """Count qualitative themes across all responses."""
+    """Count qualitative themes across all responses.
+
+    Args:
+        codes: Coded excerpts.
+
+    Returns:
+        The number of responses that mention each theme.
+    """
     counts: Counter[str] = Counter()
     response_themes = {(code.response_id, code.theme) for code in codes}
     counts.update(theme for _, theme in response_themes)
@@ -223,15 +278,13 @@ def write_theme_codes(path: Path, codes: list[ThemeCode]) -> None:
         writer = csv.writer(csv_file)
         writer.writerow(["response_id", "column", "theme", "matched_terms", "excerpt"])
         for code in codes:
-            writer.writerow(
-                [
-                    code.response_id,
-                    code.column,
-                    code.theme,
-                    "; ".join(code.matched_terms),
-                    code.excerpt,
-                ]
-            )
+            writer.writerow([
+                code.response_id,
+                code.column,
+                code.theme,
+                "; ".join(code.matched_terms),
+                code.excerpt,
+            ])
 
 
 def write_uncoded_excerpts(
@@ -253,7 +306,14 @@ def write_uncoded_excerpts(
 
 
 def candidate_terms(rows: list[dict[str, str]]) -> Counter[str]:
-    """Extract frequent one- and two-word terms for bottom-up codebook review."""
+    """Extract frequent one- and two-word terms for bottom-up codebook review.
+
+    Args:
+        rows: Survey responses.
+
+    Returns:
+        How many times each word or word pair appears in the free text.
+    """
     counts: Counter[str] = Counter()
     for row in rows:
         tokens = [
@@ -267,7 +327,15 @@ def candidate_terms(rows: list[dict[str, str]]) -> Counter[str]:
 
 
 def write_redacted_responses(rows: list[dict[str, str]], path: Path) -> None:
-    """Write responses with contact details redacted."""
+    """Write responses with contact details redacted.
+
+    Args:
+        rows: Survey responses.
+        path: CSV file to write.
+
+    Raises:
+        ValueError: If there are no responses to write.
+    """
     if not rows:
         raise ValueError("No responses to write.")
 
@@ -283,7 +351,15 @@ def write_redacted_responses(rows: list[dict[str, str]], path: Path) -> None:
 
 
 def markdown_count_table(counts: Counter[str], label: str) -> str:
-    """Render a small Markdown count table."""
+    """Render a small Markdown count table.
+
+    Args:
+        counts: Counts to show, most common first.
+        label: Heading for the first column.
+
+    Returns:
+        The table as Markdown text.
+    """
     lines = [f"| {label} | Responses |", "|---|---:|"]
     lines.extend(f"| {name} | {count} |" for name, count in counts.most_common())
     return "\n".join(lines)
@@ -321,48 +397,46 @@ def write_summary(
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        "\n\n".join(
-            [
-                "# AMSAT Status Page User Survey Summary",
-                (
-                    f"Analyzed {len(rows)} non-empty responses from the public survey "
-                    f"response sheet. {contact_count} respondents provided optional "
-                    "follow-up contact information; contact details are redacted from "
-                    "processed outputs."
-                ),
-                "## Sources",
-                (
-                    f"- Status page: {STATUS_PAGE_URL}\n"
-                    f"- Questions/form: {FORM_URL}\n"
-                    f"- Responses: {SHEET_URL}"
-                ),
-                "## Method",
-                (
-                    "The theme table is provisional. Themes are loaded from "
-                    "`config/theme_codebook.csv`, matched with seed terms, and backed by "
-                    "redacted coded excerpts in "
-                    "`data/processed/response_theme_codes.csv`. Unmatched excerpts are "
-                    "written to `data/processed/review_excerpts_uncoded.csv` so the "
-                    "codebook can be revised from the responses rather than locked to "
-                    "the first taxonomy."
-                ),
-                "## Working Product Hypotheses",
-                "\n".join(hypothesis_lines),
-                "## Provisional Coded Themes",
-                markdown_count_table(Counter(dict(top_themes)), "Theme"),
-                "## Device Distribution",
-                markdown_count_table(device_counts, "Device"),
-                "## Visit Frequency",
-                markdown_count_table(frequency_counts, "Frequency"),
-                "## Notes",
-                (
-                    "A response can count toward multiple themes, so totals do not sum "
-                    "to the number of responses. Treat the table as a review queue, not "
-                    "as final survey truth. Review the coded excerpts, uncoded excerpts, "
-                    "and candidate terms before making final product decisions."
-                ),
-            ]
-        )
+        "\n\n".join([
+            "# AMSAT Status Page User Survey Summary",
+            (
+                f"Analyzed {len(rows)} non-empty responses from the public survey "
+                f"response sheet. {contact_count} respondents provided optional "
+                "follow-up contact information; contact details are redacted from "
+                "processed outputs."
+            ),
+            "## Sources",
+            (
+                f"- Status page: {STATUS_PAGE_URL}\n"
+                f"- Questions/form: {FORM_URL}\n"
+                f"- Responses: {SHEET_URL}"
+            ),
+            "## Method",
+            (
+                "The theme table is provisional. Themes are loaded from "
+                "`config/theme_codebook.csv`, matched with seed terms, and backed by "
+                "redacted coded excerpts in "
+                "`data/processed/response_theme_codes.csv`. Unmatched excerpts are "
+                "written to `data/processed/review_excerpts_uncoded.csv` so the "
+                "codebook can be revised from the responses rather than locked to "
+                "the first taxonomy."
+            ),
+            "## Working Product Hypotheses",
+            "\n".join(hypothesis_lines),
+            "## Provisional Coded Themes",
+            markdown_count_table(Counter(dict(top_themes)), "Theme"),
+            "## Device Distribution",
+            markdown_count_table(device_counts, "Device"),
+            "## Visit Frequency",
+            markdown_count_table(frequency_counts, "Frequency"),
+            "## Notes",
+            (
+                "A response can count toward multiple themes, so totals do not sum "
+                "to the number of responses. Treat the table as a review queue, not "
+                "as final survey truth. Review the coded excerpts, uncoded excerpts, "
+                "and candidate terms before making final product decisions."
+            ),
+        ])
         + "\n",
         encoding="utf-8",
     )

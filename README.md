@@ -16,11 +16,9 @@ locally into `data/raw/` and are intentionally not tracked in git.
 ## Quick Start
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[dev]"
-python -m amsat_survey.fetch
-python -m amsat_survey.analyze
+make install
+uv run python -m amsat_survey.fetch
+uv run python -m amsat_survey.analyze
 ```
 
 Generated outputs:
@@ -49,7 +47,7 @@ review queue; it does not claim that the seed taxonomy is complete.
 
 A good review loop is:
 
-1. Run `python -m amsat_survey.analyze`.
+1. Run `uv run python -m amsat_survey.analyze`.
 2. Read `data/processed/response_theme_codes.csv` to check whether coded
    excerpts support each theme.
 3. Read `data/processed/review_excerpts_uncoded.csv` and
@@ -66,13 +64,13 @@ the optional contact-details column.
 List available columns:
 
 ```bash
-python -m amsat_survey.llm_summarize --list-columns
+uv run python -m amsat_survey.llm_summarize --list-columns
 ```
 
 Preview the exact prompt without calling the API:
 
 ```bash
-python -m amsat_survey.llm_summarize \
+uv run python -m amsat_survey.llm_summarize \
   --column "What's the most frustrating thing about the current page, if anything?" \
   --dry-run
 ```
@@ -80,7 +78,7 @@ python -m amsat_survey.llm_summarize \
 Preview prompts for every loose-text column:
 
 ```bash
-python -m amsat_survey.llm_summarize --all-free-text --dry-run
+uv run python -m amsat_survey.llm_summarize --all-free-text --dry-run
 ```
 
 Call the LiteLLM API and write Markdown/JSON outputs under
@@ -93,22 +91,22 @@ LITELLM_BASE_URL="http://localhost:4000"
 LITELLM_MODEL="openai/gpt-4.1-mini"
 LITELLM_USER_AGENT="amsat-status-user-survey/0.1"
 EOF
-python -m pip install -e ".[llm]"
-python -m amsat_survey.llm_summarize \
+uv sync --extra llm
+uv run python -m amsat_survey.llm_summarize \
   --column "What's the most frustrating thing about the current page, if anything?"
 ```
 
 Summarize every loose-text column as separate Markdown/JSON files:
 
 ```bash
-python -m amsat_survey.llm_summarize --all-free-text
+uv run python -m amsat_survey.llm_summarize --all-free-text
 ```
 
 Run a reasoning-model pass, when the LiteLLM endpoint supports the selected
 model and reasoning-effort field:
 
 ```bash
-python -m amsat_survey.llm_summarize \
+uv run python -m amsat_survey.llm_summarize \
   --all-free-text \
   --model openai/gpt-5.5 \
   --reasoning-effort xhigh \
@@ -139,7 +137,7 @@ npm run prepare:site-data
 Build the static site:
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
